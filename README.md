@@ -9,7 +9,8 @@ A lightweight Chrome Extension that overrides default browser and YouTube hotkey
 | **`Space`** | Play / Pause |
 | **`[`** / **`]`** | Decrease / Increase speed (by `0.25x`) |
 | **`\`** | Reset speed to `1.0x` |
-| **`↑`** / **`↓`** | Volume Up / Down |
+| **`↑`** / **`↓`** | Volume Up / Down (by 5%) |
+| **`Ctrl + ↑`** / **`Ctrl + ↓`** | Volume Up / Down (by 25%) |
 | **`←`** / **`→`** | Seek Backward / Forward |
 | **`1`** – **`4`** | Low Quality (`144p` – `480p`) |
 | **`5`** – **`8`** | High Quality (`720p` – `2160p` / 60fps) |

@@ -164,6 +164,30 @@
 
       const qualityLabel = friendlyNames[finalQuality] || finalQuality;
       showQualityToast(qualityLabel);
+    } else if (e.key === 'ArrowUp' && e.ctrlKey) {
+      for (let i = 0; i < 5; i++) {
+        const synthEvent = new KeyboardEvent(e.type, {
+          key: 'ArrowUp',
+          code: 'ArrowUp',
+          keyCode: 38,
+          which: 38,
+          bubbles: true,
+          cancelable: true
+        });
+        player.dispatchEvent(synthEvent);
+      }
+    } else if (e.key === 'ArrowDown' && e.ctrlKey) {
+      for (let i = 0; i < 5; i++) {
+        const synthEvent = new KeyboardEvent(e.type, {
+          key: 'ArrowDown',
+          code: 'ArrowDown',
+          keyCode: 40,
+          which: 40,
+          bubbles: true,
+          cancelable: true
+        });
+        player.dispatchEvent(synthEvent);
+      }
     } else if (e.key === '[') {
       const rate = player.getPlaybackRate();
       const newRate = Math.max(0.25, rate - 0.25);
