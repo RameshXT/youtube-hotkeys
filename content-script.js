@@ -81,7 +81,6 @@
     const isDigitKey = e.code && e.code.startsWith('Digit');
     const isNumberKey = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].includes(e.key);
 
-    // We only intercept number keys if they are from the top row (Digit0 - Digit9)
     if (isNumberKey && !isDigitKey) {
       return;
     }
@@ -120,12 +119,10 @@
 
       if (targetQuality !== 'auto' && availableLevels.length > 0) {
         if (!availableLevels.includes(targetQuality)) {
-          // Find closest available quality
           const orderedQualities = ['highres', 'hd2880', 'hd2160', 'hd1440', 'hd1080', 'hd720', 'large', 'medium', 'small', 'tiny'];
           const targetIndex = orderedQualities.indexOf(targetQuality);
 
           let found = false;
-          // Search downwards (lower resolutions)
           for (let i = targetIndex; i < orderedQualities.length; i++) {
             if (availableLevels.includes(orderedQualities[i])) {
               finalQuality = orderedQualities[i];
@@ -133,7 +130,6 @@
               break;
             }
           }
-          // If not found downwards, search upwards (higher resolutions)
           if (!found) {
             for (let i = targetIndex - 1; i >= 0; i--) {
               if (availableLevels.includes(orderedQualities[i])) {
