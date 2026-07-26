@@ -21,15 +21,11 @@
       toast.style.transition = 'opacity 0.2s ease';
       player.appendChild(toast);
     }
-
     const speedText = speed === 1 ? 'Normal' : `${speed.toFixed(2)}x`;
     toast.textContent = `Speed: ${speedText}`;
     toast.style.opacity = '1';
-
     if (toast.timeoutId) clearTimeout(toast.timeoutId);
-    toast.timeoutId = setTimeout(() => {
-      toast.style.opacity = '0';
-    }, 800);
+    toast.timeoutId = setTimeout(() => { toast.style.opacity = '0'; }, 800);
   };
 
   const showQualityToast = (quality) => {
@@ -54,38 +50,52 @@
       toast.style.transition = 'opacity 0.2s ease';
       player.appendChild(toast);
     }
-
     toast.textContent = `Quality: ${quality}`;
     toast.style.opacity = '1';
-
     if (toast.timeoutId) clearTimeout(toast.timeoutId);
-    toast.timeoutId = setTimeout(() => {
-      toast.style.opacity = '0';
-    }, 800);
+    toast.timeoutId = setTimeout(() => { toast.style.opacity = '0'; }, 800);
   };
+
+  const isTextInputActive = () => {
+    const a = document.activeElement;
+    return a && (
+      a.tagName === 'INPUT' ||
+      a.tagName === 'TEXTAREA' ||
+      a.isContentEditable ||
+      a.getAttribute('contenteditable') === 'true' ||
+      a.closest('[contenteditable="true"]')
+    );
+  };
+
+  let focusTimer = null;
+  const recoverPageFocus = () => {
+    if (focusTimer) clearTimeout(focusTimer);
+    focusTimer = setTimeout(() => {
+      if (isTextInputActive()) return;
+      if (document.activeElement && document.activeElement !== document.body) return;
+      document.body.focus();
+    }, 80);
+  };
+
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) recoverPageFocus();
+  });
+
+  window.addEventListener('focus', recoverPageFocus);
 
   const handleEvent = (e) => {
     if (!e.isTrusted) return;
-
-    const active = document.activeElement;
-    if (active && (
-      active.tagName === 'INPUT' ||
-      active.tagName === 'TEXTAREA' ||
-      active.isContentEditable ||
-      active.getAttribute('contenteditable') === 'true' ||
-      active.closest('[contenteditable="true"]')
-    )) {
-      return;
-    }
+    if (isTextInputActive()) return;
 
     const isDigitKey = e.code && e.code.startsWith('Digit');
     const isNumberKey = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].includes(e.key);
+    if (isNumberKey && !isDigitKey) return;
 
-    if (isNumberKey && !isDigitKey) {
-      return;
-    }
-
-    const keys = ['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' ', '[', ']', '\\', '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    const keys = [
+      'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
+      '[', ']', '\\',
+      '0', '1', '2', '3', '4', '5', '6', '7', '8', '9'
+    ];
     if (!keys.includes(e.key)) return;
 
     e.preventDefault();
@@ -100,44 +110,24 @@
 
     if (isNumberKey) {
       const qualityMap = {
-        '1': 'tiny',
-        '2': 'small',
-        '3': 'medium',
-        '4': 'large',
-        '5': 'hd720',
-        '6': 'hd1080',
-        '7': 'hd1440',
-        '8': 'hd2160',
-        '9': 'highres',
-        '0': 'auto'
+        '1': 'tiny', '2': 'small', '3': 'medium', '4': 'large',
+        '5': 'hd720', '6': 'hd1080', '7': 'hd1440', '8': 'hd2160',
+        '9': 'highres', '0': 'auto'
       };
-
       const targetQuality = qualityMap[e.key];
       const availableLevels = player.getAvailableQualityLevels ? player.getAvailableQualityLevels() : [];
-
       let finalQuality = targetQuality;
 
-      if (targetQuality !== 'auto' && availableLevels.length > 0) {
-        if (!availableLevels.includes(targetQuality)) {
-          const orderedQualities = ['highres', 'hd2880', 'hd2160', 'hd1440', 'hd1080', 'hd720', 'large', 'medium', 'small', 'tiny'];
-          const targetIndex = orderedQualities.indexOf(targetQuality);
-
-          let found = false;
-          for (let i = targetIndex; i < orderedQualities.length; i++) {
-            if (availableLevels.includes(orderedQualities[i])) {
-              finalQuality = orderedQualities[i];
-              found = true;
-              break;
-            }
-          }
-          if (!found) {
-            for (let i = targetIndex - 1; i >= 0; i--) {
-              if (availableLevels.includes(orderedQualities[i])) {
-                finalQuality = orderedQualities[i];
-                found = true;
-                break;
-              }
-            }
+      if (targetQuality !== 'auto' && availableLevels.length > 0 && !availableLevels.includes(targetQuality)) {
+        const ordered = ['highres', 'hd2880', 'hd2160', 'hd1440', 'hd1080', 'hd720', 'large', 'medium', 'small', 'tiny'];
+        const idx = ordered.indexOf(targetQuality);
+        let found = false;
+        for (let i = idx; i < ordered.length; i++) {
+          if (availableLevels.includes(ordered[i])) { finalQuality = ordered[i]; found = true; break; }
+        }
+        if (!found) {
+          for (let i = idx - 1; i >= 0; i--) {
+            if (availableLevels.includes(ordered[i])) { finalQuality = ordered[i]; break; }
           }
         }
       }
@@ -149,76 +139,35 @@
       }
 
       const friendlyNames = {
-        'highres': 'Highest Quality',
-        'hd2880': '5K',
-        'hd2160': '4K',
-        'hd1440': '1440p',
-        'hd1080': '1080p',
-        'hd720': '720p',
-        'large': '480p',
-        'medium': '360p',
-        'small': '240p',
-        'tiny': '144p',
-        'auto': 'Auto (Best)'
+        'highres': 'Highest Quality', 'hd2880': '5K', 'hd2160': '4K',
+        'hd1440': '1440p', 'hd1080': '1080p', 'hd720': '720p',
+        'large': '480p', 'medium': '360p', 'small': '240p', 'tiny': '144p', 'auto': 'Auto (Best)'
       };
+      showQualityToast(friendlyNames[finalQuality] || finalQuality);
 
-      const qualityLabel = friendlyNames[finalQuality] || finalQuality;
-      showQualityToast(qualityLabel);
     } else if (e.key === 'ArrowUp' && e.ctrlKey) {
       for (let i = 0; i < 5; i++) {
-        const synthEvent = new KeyboardEvent(e.type, {
-          key: 'ArrowUp',
-          code: 'ArrowUp',
-          keyCode: 38,
-          which: 38,
-          bubbles: true,
-          cancelable: true
-        });
-        player.dispatchEvent(synthEvent);
+        player.dispatchEvent(new KeyboardEvent(e.type, { key: 'ArrowUp', code: 'ArrowUp', keyCode: 38, which: 38, bubbles: true, cancelable: true }));
       }
     } else if (e.key === 'ArrowDown' && e.ctrlKey) {
       for (let i = 0; i < 5; i++) {
-        const synthEvent = new KeyboardEvent(e.type, {
-          key: 'ArrowDown',
-          code: 'ArrowDown',
-          keyCode: 40,
-          which: 40,
-          bubbles: true,
-          cancelable: true
-        });
-        player.dispatchEvent(synthEvent);
+        player.dispatchEvent(new KeyboardEvent(e.type, { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40, which: 40, bubbles: true, cancelable: true }));
       }
     } else if (e.key === '[') {
-      const rate = player.getPlaybackRate();
-      const newRate = Math.max(0.25, rate - 0.25);
+      const newRate = Math.max(0.25, player.getPlaybackRate() - 0.25);
       player.setPlaybackRate(newRate);
       showSpeedToast(newRate);
     } else if (e.key === ']') {
-      const rate = player.getPlaybackRate();
-      const newRate = Math.min(16, rate + 0.25);
+      const newRate = Math.min(16, player.getPlaybackRate() + 0.25);
       player.setPlaybackRate(newRate);
       showSpeedToast(newRate);
     } else if (e.key === '\\') {
       player.setPlaybackRate(1.0);
       showSpeedToast(1.0);
-    } else if (e.key === ' ') {
-      const video = player.querySelector('video') || document.querySelector('video');
-      if (!video) return;
-      if (video.paused) {
-        player.playVideo();
-      } else {
-        player.pauseVideo();
-      }
     } else {
-      const synthEvent = new KeyboardEvent(e.type, {
-        key: e.key,
-        code: e.code,
-        keyCode: e.keyCode,
-        which: e.which,
-        bubbles: true,
-        cancelable: true
-      });
-      player.dispatchEvent(synthEvent);
+      player.dispatchEvent(new KeyboardEvent(e.type, {
+        key: e.key, code: e.code, keyCode: e.keyCode, which: e.which, bubbles: true, cancelable: true
+      }));
     }
   };
 
