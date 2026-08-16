@@ -85,6 +85,26 @@
 
   const handleEvent = (e) => {
     if (!e.isTrusted) return;
+
+    if (e.altKey && !e.ctrlKey && !e.metaKey && e.key && e.key.toLowerCase() === 'd') {
+      e.preventDefault();
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+
+      if (e.type === 'keydown') {
+        const searchInput = document.querySelector('input[id="search"], input[name="search_query"]');
+        if (searchInput) {
+          searchInput.focus();
+          try {
+            const valLen = searchInput.value.length;
+            searchInput.setSelectionRange(valLen, valLen);
+          } catch (err) {
+          }
+        }
+      }
+      return;
+    }
+
     if (isTextInputActive()) return;
 
     const isDigitKey = e.code && e.code.startsWith('Digit');
