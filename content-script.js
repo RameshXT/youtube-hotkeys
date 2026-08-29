@@ -127,6 +127,7 @@
     const isDigitKey = e.code?.startsWith('Digit');
     const isNumberKey = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].includes(e.key);
     if (isNumberKey && !isDigitKey) return;
+    if (isNumberKey && (e.ctrlKey || e.altKey || e.metaKey || e.shiftKey)) return;
 
     if (!HOTKEYS.includes(e.key)) return;
 
