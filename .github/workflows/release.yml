@@ -25,9 +25,10 @@ jobs:
             echo "tag_name=latest" >> $GITHUB_OUTPUT
             echo "release_name=YouTube Hotkeys: Latest" >> $GITHUB_OUTPUT
           else
+            BRANCH_NAME=$(echo "${GITHUB_REF#refs/heads/}" | tr '/' '-')
             echo "prerelease=true" >> $GITHUB_OUTPUT
-            echo "tag_name=latest-beta" >> $GITHUB_OUTPUT
-            echo "release_name=YouTube Hotkeys: Latest Beta" >> $GITHUB_OUTPUT
+            echo "tag_name=latest-${BRANCH_NAME}" >> $GITHUB_OUTPUT
+            echo "release_name=YouTube Hotkeys: ${BRANCH_NAME} (Beta)" >> $GITHUB_OUTPUT
           fi
 
       - name: Create Release Notes
