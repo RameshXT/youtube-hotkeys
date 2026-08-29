@@ -22,16 +22,45 @@ jobs:
         run: |
           if [ "${{ github.ref }}" = "refs/heads/main" ]; then
             echo "prerelease=false" >> $GITHUB_OUTPUT
-            echo "tag_name=v${{ github.run_number }}" >> $GITHUB_OUTPUT
+            echo "tag_name=latest" >> $GITHUB_OUTPUT
+            echo "release_name=YouTube Hotkeys: Latest" >> $GITHUB_OUTPUT
           else
             echo "prerelease=true" >> $GITHUB_OUTPUT
-            echo "tag_name=v${{ github.run_number }}-beta" >> $GITHUB_OUTPUT
+            echo "tag_name=latest-beta" >> $GITHUB_OUTPUT
+            echo "release_name=YouTube Hotkeys: Latest Beta" >> $GITHUB_OUTPUT
           fi
+
+      - name: Create Release Notes
+        run: |
+          cat > release-notes.md << 'EOF'
+          ### Features
+          | Key | Function |
+          | --- | --- |
+          | **`Space`** | Play / Pause |
+          | **`←`** / **`→`** | Seek Backward / Forward (by 5s) |
+          | **`Ctrl + ←`** / **`Ctrl + →`** | Seek Backward / Forward (by 30s) |
+          | **`Shift + ←`** / **`Shift + →`** | Seek Backward / Forward (by 60s) |
+          | **`↑`** / **`↓`** | Volume Up / Down (by 5%) |
+          | **`Ctrl + ↑`** / **`Ctrl + ↓`** | Volume Up / Down (by 25%) |
+          | **`[`** / **`]`** | Decrease / Increase speed (by `0.25x`) |
+          | **`\`** | Reset speed to `1.0x` |
+          | **`1`** – **`4`** | Low Quality (`144p` – `480p`) |
+          | **`5`** – **`8`** | High Quality (`720p` – `2160p` / 60fps) |
+          | **`9`** | Highest Available Quality |
+          | **`0`** | Auto Quality |
+
+          ### Setup / Installation
+          1. Download the **`youtube-hotkeys.zip`** file below and extract it to a folder.
+          2. Open Google Chrome and go to `chrome://extensions/`.
+          3. Turn on **Developer mode** in the top-right corner.
+          4. Click **Load unpacked** in the top-left and select the extracted folder.
+          EOF
 
       - name: Create Release
         uses: softprops/action-gh-release@v2
         with:
+          name: ${{ steps.release_type.outputs.release_name }}
           tag_name: ${{ steps.release_type.outputs.tag_name }}
           prerelease: ${{ steps.release_type.outputs.prerelease == 'true' }}
           files: youtube-hotkeys.zip
-          generate_release_notes: true
+          body_path: release-notes.md
