@@ -73,7 +73,7 @@
     focusTimer = setTimeout(() => {
       if (isTextInputActive()) return;
       if (document.activeElement && document.activeElement !== document.body) return;
-      document.body.focus();
+      if (document.body) document.body.focus();
     }, 80);
   };
 
@@ -123,7 +123,7 @@
     e.stopImmediatePropagation();
 
     if (e.type !== 'keydown') return;
-    if (e.repeat) return;
+    if (e.repeat && !['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.key)) return;
 
     const player = document.getElementById('movie_player');
     if (!player) return;
@@ -167,11 +167,11 @@
 
     } else if (e.key === 'ArrowUp' && e.ctrlKey) {
       for (let i = 0; i < 5; i++) {
-        player.dispatchEvent(new KeyboardEvent(e.type, { key: 'ArrowUp', code: 'ArrowUp', keyCode: 38, which: 38, bubbles: true, cancelable: true }));
+        player.dispatchEvent(new KeyboardEvent(e.type, { key: 'ArrowUp', code: 'ArrowUp', keyCode: 38, which: 38, bubbles: true, cancelable: true, repeat: e.repeat }));
       }
     } else if (e.key === 'ArrowDown' && e.ctrlKey) {
       for (let i = 0; i < 5; i++) {
-        player.dispatchEvent(new KeyboardEvent(e.type, { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40, which: 40, bubbles: true, cancelable: true }));
+        player.dispatchEvent(new KeyboardEvent(e.type, { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40, which: 40, bubbles: true, cancelable: true, repeat: e.repeat }));
       }
     } else if (e.key === '[') {
       const newRate = Math.max(0.25, player.getPlaybackRate() - 0.25);
@@ -186,7 +186,7 @@
       showSpeedToast(1.0);
     } else {
       player.dispatchEvent(new KeyboardEvent(e.type, {
-        key: e.key, code: e.code, keyCode: e.keyCode, which: e.which, bubbles: true, cancelable: true
+        key: e.key, code: e.code, keyCode: e.keyCode, which: e.which, bubbles: true, cancelable: true, repeat: e.repeat
       }));
     }
   };
