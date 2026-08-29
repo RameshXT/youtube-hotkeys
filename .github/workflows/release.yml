@@ -1,0 +1,37 @@
+name: Release Extension
+
+on:
+  push:
+    branches:
+      - '**'
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Create Extension Zip
+        run: zip -r youtube-hotkeys.zip . -x "*.git*" "*.github*"
+
+      - name: Determine Release Type
+        id: release_type
+        run: |
+          if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            echo "prerelease=false" >> $GITHUB_OUTPUT
+            echo "tag_name=v${{ github.run_number }}" >> $GITHUB_OUTPUT
+          else
+            echo "prerelease=true" >> $GITHUB_OUTPUT
+            echo "tag_name=v${{ github.run_number }}-beta" >> $GITHUB_OUTPUT
+          fi
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.release_type.outputs.tag_name }}
+          prerelease: ${{ steps.release_type.outputs.prerelease == 'true' }}
+          files: youtube-hotkeys.zip
+          generate_release_notes: true
