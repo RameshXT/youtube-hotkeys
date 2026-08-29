@@ -48,7 +48,7 @@
 
     toast.textContent = text;
     toast.style.opacity = '1';
-    
+
     if (toast.timeoutId) clearTimeout(toast.timeoutId);
     toast.timeoutId = setTimeout(() => { toast.style.opacity = '0'; }, 800);
   };
@@ -60,6 +60,14 @@
 
   const showQualityToast = (quality) => {
     showToast('yt-quality-toast', `Quality: ${quality}`);
+  };
+
+  const wakeUpControls = (player) => {
+    if (typeof player.wakeUpControls === 'function') {
+      player.wakeUpControls();
+    } else {
+      player.dispatchEvent(new MouseEvent('mousemove', { bubbles: true, cancelable: true, clientX: 100, clientY: 100 }));
+    }
   };
 
   const isTextInputActive = () => {
@@ -132,6 +140,8 @@
     const player = document.getElementById('movie_player');
     if (!player) return;
 
+    wakeUpControls(player);
+
     if (isNumberKey) {
       const targetQuality = QUALITY_MAP[e.key];
       const availableLevels = typeof player.getAvailableQualityLevels === 'function' ? player.getAvailableQualityLevels() : [];
@@ -140,21 +150,21 @@
       if (targetQuality !== 'auto' && availableLevels.length > 0 && !availableLevels.includes(targetQuality)) {
         const idx = QUALITY_ORDER.indexOf(targetQuality);
         let found = false;
-        
+
         // Find best fallback quality (equal or lower)
         for (let i = idx; i < QUALITY_ORDER.length; i++) {
-          if (availableLevels.includes(QUALITY_ORDER[i])) { 
-            finalQuality = QUALITY_ORDER[i]; 
-            found = true; 
-            break; 
+          if (availableLevels.includes(QUALITY_ORDER[i])) {
+            finalQuality = QUALITY_ORDER[i];
+            found = true;
+            break;
           }
         }
         // If not found, try higher
         if (!found) {
           for (let i = idx - 1; i >= 0; i--) {
-            if (availableLevels.includes(QUALITY_ORDER[i])) { 
-              finalQuality = QUALITY_ORDER[i]; 
-              break; 
+            if (availableLevels.includes(QUALITY_ORDER[i])) {
+              finalQuality = QUALITY_ORDER[i];
+              break;
             }
           }
         }
@@ -175,6 +185,16 @@
     } else if (e.key === 'ArrowDown' && e.ctrlKey) {
       for (let i = 0; i < 5; i++) {
         player.dispatchEvent(new KeyboardEvent(e.type, { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40, which: 40, bubbles: true, cancelable: true, repeat: e.repeat }));
+      }
+    } else if (e.key === 'ArrowRight' && (e.ctrlKey || e.shiftKey)) {
+      const times = e.shiftKey ? 12 : 6; // 5 seconds * 6 = 30s, * 12 = 60s
+      for (let i = 0; i < times; i++) {
+        player.dispatchEvent(new KeyboardEvent(e.type, { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39, which: 39, bubbles: true, cancelable: true, repeat: e.repeat }));
+      }
+    } else if (e.key === 'ArrowLeft' && (e.ctrlKey || e.shiftKey)) {
+      const times = e.shiftKey ? 12 : 6;
+      for (let i = 0; i < times; i++) {
+        player.dispatchEvent(new KeyboardEvent(e.type, { key: 'ArrowLeft', code: 'ArrowLeft', keyCode: 37, which: 37, bubbles: true, cancelable: true, repeat: e.repeat }));
       }
     } else if (e.key === '[') {
       if (typeof player.getPlaybackRate === 'function' && typeof player.setPlaybackRate === 'function') {
