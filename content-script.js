@@ -1,5 +1,4 @@
 (() => {
-  // --- CONSTANTS ---
   const HOTKEYS = [
     'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight',
     '[', ']', '\\',
@@ -20,7 +19,6 @@
     'large': '480p', 'medium': '360p', 'small': '240p', 'tiny': '144p', 'auto': 'Auto (Best)'
   };
 
-  // --- UTILITIES ---
   const showToast = (id, text) => {
     const player = document.getElementById('movie_player') || document.body;
     if (!player) return;
@@ -91,7 +89,6 @@
     }, 80);
   };
 
-  // --- EVENT LISTENERS ---
   document.addEventListener('visibilitychange', () => {
     if (!document.hidden) recoverPageFocus();
   });
@@ -101,7 +98,6 @@
   const handleEvent = (e) => {
     if (!e.isTrusted) return;
 
-    // Alt+D to focus search
     if (e.altKey && !e.ctrlKey && !e.metaKey && e.key?.toLowerCase() === 'd') {
       e.preventDefault();
       e.stopPropagation();
@@ -115,7 +111,6 @@
             const valLen = searchInput.value.length;
             searchInput.setSelectionRange(valLen, valLen);
           } catch (err) {
-            // Ignore selection errors on non-text inputs
           }
         }
       }
@@ -152,7 +147,6 @@
         const idx = QUALITY_ORDER.indexOf(targetQuality);
         let found = false;
 
-        // Find best fallback quality (equal or lower)
         for (let i = idx; i < QUALITY_ORDER.length; i++) {
           if (availableLevels.includes(QUALITY_ORDER[i])) {
             finalQuality = QUALITY_ORDER[i];
@@ -160,7 +154,6 @@
             break;
           }
         }
-        // If not found, try higher
         if (!found) {
           for (let i = idx - 1; i >= 0; i--) {
             if (availableLevels.includes(QUALITY_ORDER[i])) {
@@ -188,7 +181,7 @@
         player.dispatchEvent(new KeyboardEvent(e.type, { key: 'ArrowDown', code: 'ArrowDown', keyCode: 40, which: 40, bubbles: true, cancelable: true, repeat: e.repeat }));
       }
     } else if (e.key === 'ArrowRight' && (e.ctrlKey || e.shiftKey)) {
-      const times = e.shiftKey ? 12 : 6; // 5 seconds * 6 = 30s, * 12 = 60s
+      const times = e.shiftKey ? 12 : 6;
       for (let i = 0; i < times; i++) {
         player.dispatchEvent(new KeyboardEvent(e.type, { key: 'ArrowRight', code: 'ArrowRight', keyCode: 39, which: 39, bubbles: true, cancelable: true, repeat: e.repeat }));
       }
