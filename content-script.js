@@ -68,15 +68,29 @@
     }
   };
 
-  const isTextInputActive = () => {
-    const a = document.activeElement;
-    return a && (
-      a.tagName === 'INPUT' ||
-      a.tagName === 'TEXTAREA' ||
-      a.isContentEditable ||
-      a.getAttribute('contenteditable') === 'true' ||
-      a.closest('[contenteditable="true"]')
-    );
+  const updateSpeed = (player, nextRateFn) => {
+    if (typeof player.getPlaybackRate !== 'function' || typeof player.setPlaybackRate !== 'function') return;
+    const target = nextRateFn(player.getPlaybackRate());
+    player.setPlaybackRate(target);
+    const actual = player.getPlaybackRate();
+    showSpeedToast(typeof actual === 'number' ? actual : target);
+  };
+
+  const isTextInputActive = (e) => {
+    const isEditable = (el) =>
+      el instanceof Element && (
+        el.tagName === 'INPUT' ||
+        el.tagName === 'TEXTAREA' ||
+        el.tagName === 'SELECT' ||
+        el.isContentEditable ||
+        el.getAttribute('contenteditable') === 'true' ||
+        el.getAttribute('role') === 'textbox' ||
+        Boolean(el.closest('[contenteditable="true"]'))
+      );
+
+    if (isEditable(document.activeElement)) return true;
+    const path = typeof e?.composedPath === 'function' ? e.composedPath() : [];
+    return path.some(isEditable);
   };
 
   let focusTimer = null;
@@ -104,7 +118,7 @@
       e.stopImmediatePropagation();
 
       if (e.type === 'keydown') {
-        const searchInput = document.querySelector('input[id="search"], input[name="search_query"]');
+        const searchInput = document.querySelector('input[id="search"], input[name="search_query"], yt-searchbox-component input');
         if (searchInput) {
           searchInput.focus();
           try {
@@ -117,7 +131,7 @@
       return;
     }
 
-    if (isTextInputActive()) return;
+    if (isTextInputActive(e)) return;
 
     const isDigitKey = e.code?.startsWith('Digit');
     const isNumberKey = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'].includes(e.key);
@@ -191,22 +205,11 @@
         player.dispatchEvent(new KeyboardEvent(e.type, { key: 'ArrowLeft', code: 'ArrowLeft', keyCode: 37, which: 37, bubbles: true, cancelable: true, repeat: e.repeat }));
       }
     } else if (e.key === '[') {
-      if (typeof player.getPlaybackRate === 'function' && typeof player.setPlaybackRate === 'function') {
-        const newRate = Math.max(0.25, player.getPlaybackRate() - 0.25);
-        player.setPlaybackRate(newRate);
-        showSpeedToast(newRate);
-      }
+      updateSpeed(player, (r) => Math.max(0.25, r - 0.25));
     } else if (e.key === ']') {
-      if (typeof player.getPlaybackRate === 'function' && typeof player.setPlaybackRate === 'function') {
-        const newRate = Math.min(16, player.getPlaybackRate() + 0.25);
-        player.setPlaybackRate(newRate);
-        showSpeedToast(newRate);
-      }
+      updateSpeed(player, (r) => Math.min(16, r + 0.25));
     } else if (e.key === '\\') {
-      if (typeof player.setPlaybackRate === 'function') {
-        player.setPlaybackRate(1.0);
-        showSpeedToast(1.0);
-      }
+      updateSpeed(player, () => 1.0);
     } else {
       player.dispatchEvent(new KeyboardEvent(e.type, {
         key: e.key, code: e.code, keyCode: e.keyCode, which: e.which, bubbles: true, cancelable: true, repeat: e.repeat
@@ -215,6 +218,4 @@
   };
 
   window.addEventListener('keydown', handleEvent, true);
-  window.addEventListener('keyup', handleEvent, true);
-  window.addEventListener('keypress', handleEvent, true);
 })();
